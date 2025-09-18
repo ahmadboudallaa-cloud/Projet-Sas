@@ -1,21 +1,17 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 
-#define MAX_TEXT 2000
-#define MAX_WORDS 500
-#define MAX_WORD_LEN 50
-#define MAX_POSITIONS 100
 
-// Tableaux pour stocker les infos
-char mots[MAX_WORDS][MAX_WORD_LEN];
-int occurrences[MAX_WORDS];
-int longueurs[MAX_WORDS];
-int positions[MAX_WORDS][MAX_POSITIONS];
-int nb_positions[MAX_WORDS];
+char mots[500][50];
+int occurrences[50];
+int longueurs[500];
+int positions[500][100];
+int nb_positions[500];
 int nb_mots = 0;
 
-// Convertir un mot en minuscules et enlever la ponctuation
+
 void nettoyer_mot(char original[], char nettoye[]) {
     int i = 0, j = 0;
     while (original[i] != '\0') {
@@ -28,7 +24,6 @@ void nettoyer_mot(char original[], char nettoye[]) {
     nettoye[j] = '\0';
 }
 
-// Chercher si un mot existe déjà
 int trouver_mot(char mot[]) {
     int i;
     for (i = 0; i < nb_mots; i++) {
@@ -39,13 +34,13 @@ int trouver_mot(char mot[]) {
     return -1;
 }
 
-// Ajouter un mot ou incrémenter son occurrence
+
 void ajouter_mot(char mot[], int position) {
-    int index = trouver_mot(mot);
-    if (index != -1) {
-        occurrences[index]++;
-        positions[index][nb_positions[index]] = position;
-        nb_positions[index]++;
+    int i = trouver_mot(mot);
+    if (i != -1) {
+        occurrences[i]++;
+        positions[i][nb_positions[i]] = position;
+        nb_positions[i]++;
     } else {
         strcpy(mots[nb_mots], mot);
         occurrences[nb_mots] = 1;
@@ -56,12 +51,12 @@ void ajouter_mot(char mot[], int position) {
     }
 }
 
-// Analyse du texte
+
 void analyser_texte(char texte[]) {
     nb_mots = 0;
     int i = 0, j = 0, pos = 1;
-    char mot_tmp[MAX_WORD_LEN];
-    char mot_nettoye[MAX_WORD_LEN];
+    char mot_tmp[50];
+    char mot_nettoye[50];
 
     while (texte[i] != '\0') {
         if (isalpha(texte[i])) {
@@ -81,7 +76,6 @@ void analyser_texte(char texte[]) {
         i++;
     }
 
-    // Dernier mot
     if (j > 0) {
         mot_tmp[j] = '\0';
         nettoyer_mot(mot_tmp, mot_nettoye);
@@ -93,7 +87,6 @@ void analyser_texte(char texte[]) {
     printf(" Texte analysé.\n");
 }
 
-// Afficher le dictionnaire
 void afficher_dictionnaire() {
     int i, j;
     printf("\n Dictionnaire :\n");
@@ -106,9 +99,8 @@ void afficher_dictionnaire() {
     }
 }
 
-// Rechercher mot exact
 void recherche_exacte(char mot[]) {
-    char net[MAX_WORD_LEN];
+    char net[50];
     nettoyer_mot(mot, net);
     int i = trouver_mot(net);
     if (i != -1) {
@@ -122,7 +114,6 @@ void recherche_exacte(char mot[]) {
     }
 }
 
-// Rechercher mot partiel
 void recherche_partielle(char fragment[]) {
     int i, trouve = 0;
     for (i = 0; i < nb_mots; i++) {
@@ -136,7 +127,6 @@ void recherche_partielle(char fragment[]) {
     }
 }
 
-// Vérifier si un mot est un palindrome
 int est_palindrome(char mot[]) {
     int i = 0;
     int j = strlen(mot) - 1;
@@ -148,7 +138,6 @@ int est_palindrome(char mot[]) {
     return 1;
 }
 
-// Vérifier si deux mots sont anagrammes
 int sont_anagrammes(char a[], char b[]) {
     if (strlen(a) != strlen(b)) return 0;
     int i, count[26] = {0};
@@ -161,51 +150,79 @@ int sont_anagrammes(char a[], char b[]) {
     }
     return 1;
 }
-void trier_mots() {
+void echanger(int i, int j) {
+    char tmp_mot[50];
+    strcpy(tmp_mot, mots[i]);
+    strcpy(mots[i], mots[j]);
+    strcpy(mots[j], tmp_mot);
+
+    int tmp_occ = occurrences[i];
+    occurrences[i] = occurrences[j];
+    occurrences[j] = tmp_occ;
+
+    int tmp_len = longueurs[i];
+    longueurs[i] = longueurs[j];
+    longueurs[j] = tmp_len;
+
+    int tmp_pos[100];
+    int k;
+    for (k = 0; k < 100; k++) {
+        tmp_pos[k] = positions[i][k];
+        positions[i][k] = positions[j][k];
+        positions[j][k] = tmp_pos[k];
+    }
+
+    int tmp_nb_pos = nb_positions[i];
+    nb_positions[i] = nb_positions[j];
+    nb_positions[j] = tmp_nb_pos;
+}
+
+void trier_alphabetiquement() {
     int i, j;
     for (i = 0; i < nb_mots - 1; i++) {
         for (j = i + 1; j < nb_mots; j++) {
             if (strcmp(mots[i], mots[j]) > 0) {
-                // Échanger mots
-                char temp_mot[MAX_WORD_LEN];
-                strcpy(temp_mot, mots[i]);
-                strcpy(mots[i], mots[j]);
-                strcpy(mots[j], temp_mot);
-
-                // Échanger occurrences
-                int temp_occ = occurrences[i];
-                occurrences[i] = occurrences[j];
-                occurrences[j] = temp_occ;
-
-                // Échanger longueurs
-                int temp_len = longueurs[i];
-                longueurs[i] = longueurs[j];
-                longueurs[j] = temp_len;
-
-                // Échanger nb_positions
-                int temp_nb_pos = nb_positions[i];
-                nb_positions[i] = nb_positions[j];
-                nb_positions[j] = temp_nb_pos;
-
-                // Échanger positions (tableaux)
-                int temp_positions[MAX_POSITIONS];
-                memcpy(temp_positions, positions[i], sizeof(int) * MAX_POSITIONS);
-                memcpy(positions[i], positions[j], sizeof(int) * MAX_POSITIONS);
-                memcpy(positions[j], temp_positions, sizeof(int) * MAX_POSITIONS);
+                echanger(i, j);
             }
         }
     }
+    printf("Tri alphabétique effectué.\n");
+    afficher_dictionnaire();
 }
 
+void trier_par_frequence() {
+    int i, j;
+    for (i = 0; i < nb_mots - 1; i++) {
+        for (j = i + 1; j < nb_mots; j++) {
+            if (occurrences[i] < occurrences[j]) {
+                echanger(i, j);
+            }
+        }
+    }
+    printf("Tri par fréquence effectué.\n");
+    afficher_dictionnaire();
+}
 
-// Afficher statistiques simples
+void trier_par_longueur() {
+    int i, j;
+    for (i = 0; i < nb_mots - 1; i++) {
+        for (j = i + 1; j < nb_mots; j++) {
+            if (longueurs[i] > longueurs[j]) {
+                echanger(i, j);
+            }
+        }
+    }
+    printf("Tri par longueur effectué.\n");
+    afficher_dictionnaire();
+}
+
 void afficher_statistiques() {
     int i;
     int total = 0, total_longueur = 0;
     int max_occ = 0, max_len = 0, min_len = 999;
-    char mot_plus_frequent[MAX_WORD_LEN];
-    char mot_plus_long[MAX_WORD_LEN];
-    char mot_plus_court[MAX_WORD_LEN];
+    char mot_plus_frequent[50];
+    char mot_plus_long[50];
+    char mot_plus_court[50];
 
     for (i = 0; i < nb_mots; i++) {
         total += occurrences[i];
@@ -236,7 +253,6 @@ void afficher_statistiques() {
     printf("Mot le plus court : %s (%d lettres)\n", mot_plus_court, min_len);
 }
 
-// Analyses : palindromes, anagrammes, nuage
 void analyses() {
     int i, j;
     printf("\n Palindromes :\n");
@@ -265,11 +281,10 @@ void analyses() {
     }
 }
 
-// --------- MAIN ---------
 int main() {
     int choix;
-    char texte[MAX_TEXT];
-    char mot[MAX_WORD_LEN];
+    char texte[2000];
+    char mot[50];
 
     do {
         printf("\n-*-*-*-*-*-* MENU *-*-*-*-*-*-\n");
@@ -279,27 +294,27 @@ int main() {
         printf("4. Rechercher mot partiel  \n");
         printf("5. Statistiques globales    \n");
         printf("6. Analyses   \n");
-        printf("7. Trier mots par ordre alphabétique \n");
+        printf("7. Trier les mots \n");
         printf("8. Quitter\n");
 
         printf("-choix : ");
         scanf("%d", &choix);
-        getchar(); // Pour lire le \n
+        getchar(); 
 
         if (choix == 1) {
-            printf("Entrez le texte (max %d caractères) :\n", MAX_TEXT);
-            fgets(texte, MAX_TEXT, stdin);
+            printf("Entrez le texte :");
+            fgets(texte, sizeof(texte), stdin);
             analyser_texte(texte);
         } else if (choix == 2) {
             afficher_dictionnaire();
         } else if (choix == 3) {
             printf("Mot à rechercher : ");
-            fgets(mot, MAX_WORD_LEN, stdin);
+            fgets(mot, sizeof(mot), stdin);
             mot[strcspn(mot, "\n")] = '\0';
             recherche_exacte(mot);
         } else if (choix == 4) {
             printf("Fragment à rechercher : ");
-            fgets(mot, MAX_WORD_LEN, stdin);
+            fgets(mot, sizeof(mot), stdin); 
             mot[strcspn(mot, "\n")] = '\0';
             recherche_partielle(mot);
         } else if (choix == 5) {
@@ -307,20 +322,32 @@ int main() {
         } else if (choix == 6) {
             analyses();
         } else if (choix == 7) {
-    trier_mots();
-    printf("Dictionnaire trié par ordre alphabétique.\n");
-} else if (choix == 8) {
+    int tri_choix;
+    printf("1. Tri alphabétique\n");
+    printf("2. Tri par fréquence (décroissante)\n");
+    printf("3. Tri par longueur (croissante)\n");
+    printf("Votre choix : ");
+    scanf("%d", &tri_choix);
+    getchar(); 
+
+    if (tri_choix == 1) {
+        trier_alphabetiquement();
+    } else if (tri_choix == 2) {
+        trier_par_frequence();
+    } else if (tri_choix == 3) {
+        trier_par_longueur();
+    } else {
+        printf("Choix de tri invalide.\n");
+    }
+     }else if (choix == 8) {
     printf(" Fin du programme.\n");
 } else {
     printf("Choix invalide.\n");
-}
-
-
-    } while (choix != 7);
-
+} 
+}while (choix != 8);
 
 
 
 
-    return 0;
+     return 0;
 }
